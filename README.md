@@ -23,7 +23,7 @@ Edit `backend/.env` and add your MongoDB connection string:
 
 ```env
 MONGODB_URI=mongodb+srv://your-username:your-password@cluster.mongodb.net/jobportal
-PORT=5050
+PORT=5000
 ADMIN_PASSWORD=changeme123
 FRONTEND_URL=http://localhost:3000
 ```
@@ -51,7 +51,7 @@ cd backend
 npm run dev
 ```
 
-Backend will run on http://localhost:5050
+Backend will run on http://localhost:5000
 
 ### Start Frontend Server
 

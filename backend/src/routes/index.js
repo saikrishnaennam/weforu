@@ -1,12 +1,10 @@
 const express = require('express');
 const router = express.Router();
 
-// Import route modules
-const jobRoutes = require('./jobs');
+const publicRoutes = require('./publicRoutes');
+const adminRoutes = require('./adminRoutes');
 
-// Jobs endpoints
-router.use('/jobs', jobRoutes);
-
-
+router.use('/jobs', publicRoutes);
+router.use('/jobs', adminRoutes);
 
 module.exports = router;

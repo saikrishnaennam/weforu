@@ -1,18 +1,13 @@
-const express = require('express');
-const router = express.Router();
 const Job = require('../models/Job');
-const auth = require('../middleware/auth');
 const generateSlug = require('../utils/slugify');
 const generateSEO = require('../utils/seoGenerator');
 
-// PUBLIC ENDPOINTS (no auth)
-
 /**
- * GET /api/jobs/:slug
- * Fetch single job by slug
- * Returns 404 if job is inactive, expired, or not found
+ * @desc    Get single job by slug (public)
+ * @route   GET /api/jobs/:slug
+ * @access  Public
  */
-router.get('/:slug', async (req, res) => {
+const getJobBySlug = async (req, res) => {
     try {
         const job = await Job.findOne({
             slug: req.params.slug,
@@ -28,14 +23,14 @@ router.get('/:slug', async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * GET /api/jobs/:slug/similar
- * Dynamically compute similar jobs
- * Logic: same location OR same company (exclude current job)
+ * @desc    Get similar jobs for a given job (public)
+ * @route   GET /api/jobs/:slug/similar
+ * @access  Public
  */
-router.get('/:slug/similar', async (req, res) => {
+const getSimilarJobs = async (req, res) => {
     try {
         const currentJob = await Job.findOne({ slug: req.params.slug });
 
@@ -60,13 +55,14 @@ router.get('/:slug/similar', async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * GET /api/jobs
- * Fetch all active, non-expired jobs
+ * @desc    Get all active jobs (public)
+ * @route   GET /api/jobs
+ * @access  Public
  */
-router.get('/', async (req, res) => {
+const getAllActiveJobs = async (req, res) => {
     try {
         const { location, company, limit = 20 } = req.query;
 
@@ -87,15 +83,14 @@ router.get('/', async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
-
-// ADMIN ENDPOINTS (require auth)
+};
 
 /**
- * GET /api/admin/jobs
- * Fetch ALL jobs (including inactive/expired)
+ * @desc    Get all jobs including inactive (admin)
+ * @route   GET /api/jobs/admin/all
+ * @access  Private
  */
-router.get('/admin/all', auth, async (req, res) => {
+const getAllJobs = async (req, res) => {
     try {
         const jobs = await Job.find()
             .sort({ createdAt: -1 })
@@ -105,14 +100,14 @@ router.get('/admin/all', auth, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * POST /api/jobs
- * Create new job (admin-protected)
- * Auto-generates: slug, seo, schema
+ * @desc    Create new job (admin)
+ * @route   POST /api/jobs
+ * @access  Private
  */
-router.post('/', auth, async (req, res) => {
+const createJob = async (req, res) => {
     try {
         const jobData = req.body;
 
@@ -147,14 +142,14 @@ router.post('/', auth, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * PUT /api/jobs/:id
- * Update existing job (admin-protected)
- * Re-generates: seo, schema (NOT slug)
+ * @desc    Update existing job (admin)
+ * @route   PUT /api/jobs/:id
+ * @access  Private
  */
-router.put('/:id', auth, async (req, res) => {
+const updateJob = async (req, res) => {
     try {
         const jobData = req.body;
         const job = await Job.findById(req.params.id);
@@ -183,13 +178,14 @@ router.put('/:id', auth, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * PATCH /api/jobs/:id/status
- * Toggle active status (admin-protected)
+ * @desc    Toggle job active status (admin)
+ * @route   PATCH /api/jobs/:id/status
+ * @access  Private
  */
-router.patch('/:id/status', auth, async (req, res) => {
+const toggleJobStatus = async (req, res) => {
     try {
         const job = await Job.findById(req.params.id);
 
@@ -204,13 +200,14 @@ router.patch('/:id/status', auth, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
 /**
- * DELETE /api/jobs/:id
- * Delete job (admin-protected)
+ * @desc    Delete job (admin)
+ * @route   DELETE /api/jobs/:id
+ * @access  Private
  */
-router.delete('/:id', auth, async (req, res) => {
+const deleteJob = async (req, res) => {
     try {
         const job = await Job.findByIdAndDelete(req.params.id);
 
@@ -222,6 +219,15 @@ router.delete('/:id', auth, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
-});
+};
 
-module.exports = router;
+module.exports = {
+    getJobBySlug,
+    getSimilarJobs,
+    getAllActiveJobs,
+    getAllJobs,
+    createJob,
+    updateJob,
+    toggleJobStatus,
+    deleteJob
+};
